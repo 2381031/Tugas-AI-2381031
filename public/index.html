@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Sistem Pakar</title>
+
+<style>
+body{
+    font-family: monospace;
+    background: radial-gradient(circle at top, #001b00, #000);
+    color:#00ff00;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:1100px;
+    background:#111;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 0 25px #00ff00;
+}
+
+h1{text-align:center;}
+
+#search{
+    width:100%;
+    padding:10px;
+    margin-bottom:15px;
+    border:1px solid #00ff00;
+    background:#000;
+    color:#00ff00;
+}
+
+#symptoms-container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    max-height:400px;
+    overflow:auto;
+}
+
+.symptom-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:#121212;
+    border:1px solid #00ff00;
+    padding:10px;
+    border-radius:6px;
+}
+
+button{
+    width:100%;
+    margin-top:15px;
+    padding:12px;
+    background:#00ff00;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Sistem Pakar Deteksi Kerusakan</h1>
+
+<input type="text" id="search" placeholder="Cari gejala...">
+
+<form id="form">
+<div id="symptoms-container"></div>
+<button type="submit">Analisis Kerusakan</button>
+</form>
+</div>
+
+<script>
+fetch('/api/symptoms')
+.then(res=>res.json())
+.then(data=>{
+    const c=document.getElementById('symptoms-container');
+
+    data.forEach(s=>{
+        c.innerHTML+=`
+        <label class="symptom-item">
+            <input type="checkbox" value="${s.id}">
+            <span>[${s.id}] ${s.label}</span>
+        </label>`;
+    });
+});
+
+document.getElementById('search').addEventListener('input',e=>{
+    const val=e.target.value.toLowerCase();
+    document.querySelectorAll('.symptom-item').forEach(i=>{
+        i.style.display=i.textContent.toLowerCase().includes(val)?'flex':'none';
+    });
+});
+
+document.getElementById('form').addEventListener('submit',e=>{
+    e.preventDefault();
+
+    const selected=[...document.querySelectorAll('input:checked')]
+    .map(x=>x.value);
+
+    if(selected.length===0){
+        alert('Pilih gejala!');
+        return;
+    }
+
+    localStorage.setItem('symptoms',JSON.stringify(selected));
+    window.location.href='loading.html';
+});
+</script>
+
+</body>
+</html>

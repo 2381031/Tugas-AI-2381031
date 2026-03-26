@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Loading...</title>
+
+<style>
+body{
+    background:#000;
+    color:#00ff00;
+    font-family:monospace;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+/* GELEMBUNG TURUN */
+.bubble{
+    position:absolute;
+    top:-50px;
+    background:rgba(0,255,0,0.3);
+    border-radius:50%;
+    animation:fall linear infinite;
+}
+
+@keyframes fall{
+    to{transform:translateY(120vh);}
+}
+
+/* random */
+.bubble:nth-child(1){left:10%;width:15px;height:15px;animation-duration:6s;}
+.bubble:nth-child(2){left:30%;width:25px;height:25px;animation-duration:8s;}
+.bubble:nth-child(3){left:50%;width:20px;height:20px;animation-duration:7s;}
+.bubble:nth-child(4){left:70%;width:18px;height:18px;animation-duration:9s;}
+.bubble:nth-child(5){left:90%;width:22px;height:22px;animation-duration:6s;}
+
+img{
+    width:180px;
+    animation:bounce 1s infinite;
+}
+
+@keyframes bounce{
+    50%{transform:translateY(-20px);}
+}
+
+.result-container{
+    margin-top:20px;
+    width:300px;
+}
+
+.card{
+    background:#111;
+    border:1px solid #00ff00;
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:6px;
+}
+
+.progress{
+    height:8px;
+    background:#333;
+    border-radius:5px;
+}
+
+.bar{
+    height:100%;
+    border-radius:5px;
+}
+
+.high{background:red;}
+.medium{background:yellow;}
+.low{background:#00ff00;}
+
+button{
+    margin-top:15px;
+    padding:10px;
+    background:#00ff00;
+    border:none;
+    cursor:pointer;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bubble"></div>
+<div class="bubble"></div>
+<div class="bubble"></div>
+<div class="bubble"></div>
+<div class="bubble"></div>
+
+<img src="image.png">
+<h2 id="text">Analisis sedang berjalan...</h2>
+
+<div class="result-container" id="result"></div>
+<button id="back">Kembali</button>
+
+<script>
+async function run(){
+    const symptoms=JSON.parse(localStorage.getItem('symptoms')||'[]');
+
+    try{
+        const res=await fetch('/api/diagnose',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({symptoms})
+        });
+
+        const data=await res.json();
+
+        // SORT SESUAI BACKEND
+        data.results.sort((a,b)=>b.matchPercentage-a.matchPercentage);
+
+        setTimeout(()=>{
+            document.getElementById('text').innerText="Hasil Diagnosis";
+
+            const r=document.getElementById('result');
+
+            data.results.forEach(d=>{
+                let color="low";
+                if(d.matchPercentage>=75) color="high";
+                else if(d.matchPercentage>=40) color="medium";
+
+                r.innerHTML+=`
+                <div class="card">
+                    <b>${d.damageName}</b>
+                    <p>${d.matchPercentage}% cocok</p>
+                    <div class="progress">
+                        <div class="bar ${color}" style="width:${d.matchPercentage}%"></div>
+                    </div>
+                </div>`;
+            });
+
+            document.getElementById('back').style.display='block';
+
+        },2000);
+
+    }catch(e){
+        document.getElementById('text').innerText="Error server";
+    }
+}
+
+run();
+
+document.getElementById('back').onclick=()=>{
+    window.location.href='index.html';
+};
+</script>
+
+</body>
+</html>
