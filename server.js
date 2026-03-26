@@ -148,6 +148,12 @@ app.post('/api/diagnose', (req, res) => {
 
 
 // ======================
-app.listen(port, () => {
-    console.log(`Server berjalan di http://localhost:${port}`);
-});
+// Jalankan server secara lokal jika tidak di lingkungan produksi (Vercel)
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(port, () => {
+        console.log(`Server berjalan di http://localhost:${port}`);
+    });
+}
+
+// Export app untuk Vercel
+module.exports = app;
